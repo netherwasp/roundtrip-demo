@@ -70,6 +70,30 @@ impl WebSocketClient {
         Self { writer, key }
     }
 
+    pub async fn send(&mut self, _payload: String) {
+        let payload = payload_modifier(_payload);
+        let _ = self.writer.send(Message::Text(payload)).await;
+    }
+
+    pub async fn send_file(&mut self, payload: String, bytes: Vec<u8>) {
+        let chunks = bytes.chunks(CHUNKS_SIZE);
+        let header = serde_json::from_str::<Value>(&payload).unwrap_or_else(|_| json!({}));
+        let total_chunks = chunks.len();
+
+        for (seq, c) in chunks.enumerate() {
+            let mut h = header.clone();
+
+            if let Some(obj) = h.as_object_mut() {
+                obj.extend(vec![
+                    ("chunks".to_string(), json!(c)),
+                    ("total_chunks".to_string(), json!(total_chunks)),
+                    ("sequence".to_string(), json!(seq)),
+                ])
+            }
+            self.send(h.to_string()).await
+        }
+    }
+
     pub async fn protected_send(&mut self, _payload: String) {
         let payload = payload_modifier(_payload);
         match payload_encryption::encrypt_payload(
