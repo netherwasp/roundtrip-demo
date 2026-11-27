@@ -1,1 +1,201 @@
-<p>registration works!</p>
+<div class="registration-wrapper">
+    <div class="registration-panel">
+        <p-toast position="top-right" />
+        <div class="header">
+            <div>
+                <h2 class="title-light">Admin Registration</h2>
+            </div>
+        </div>
+        @if (!is_loading()) {
+        <form class="registration" [formGroup]="authRegForm" (ngSubmit)="onFormSubmit()" novalidate>
+            <div class="registration-fields">
+                <div class="row-section">
+                    <div class="form-field">
+                        <p-inputgroup>
+                            <p-inputgroup-addon>
+                                <i class="pi pi-user"></i>
+                            </p-inputgroup-addon>
+                            <p-iftalabel variant="on">
+                                <input pInputText id="first_name" formControlName="first_name" fluid />
+                                <label for="first_name">First Name</label>
+                            </p-iftalabel>
+                        </p-inputgroup>
+
+                        <div class="form-field-message">
+                            @if (authRegForm.get('first_name')?.invalid && authRegForm.get('first_name')?.touched) {
+                            <p-message severity="error" size="small" variant="simple">
+                                @if (authRegForm.get('first_name')?.hasError('required')) {
+                                First name is required.
+                                } @else if (authRegForm.get('first_name')?.hasError('pattern')) {
+                                Letters and spaces only.
+                                }
+                            </p-message>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <p-iftalabel variant="on">
+                            <input pInputText id="last_name" formControlName="last_name" fluid />
+                            <label for="last_name">Last Name</label>
+                        </p-iftalabel>
+                        <div class="form-field-message">
+                            @if (authRegForm.get('last_name')?.invalid && authRegForm.get('last_name')?.touched) {
+                            <p-message severity="error" size="small" variant="simple">
+                                @if (authRegForm.get('last_name')?.hasError('required')) {
+                                Last name is required.
+                                } @else if (authRegForm.get('last_name')?.hasError('pattern')) {
+                                Letters and spaces only.
+                                }
+                            </p-message>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <p-inputgroup>
+                        <p-inputgroup-addon>
+                            <i class="pi pi-at"></i>
+                        </p-inputgroup-addon>
+                        <p-iftalabel variant="on">
+                            <input pInputText id="email" formControlName="email" />
+                            <label for="email">Email</label>
+                        </p-iftalabel>
+                    </p-inputgroup>
+
+                    <div class="form-field-message">
+                        @if (email_taken()) {
+                        <p-message severity="error" size="small" variant="simple">
+                            Email already exists.
+                        </p-message>
+                        } @else if (authRegForm.get('email')?.invalid && authRegForm.get('email')?.touched) {
+                        <p-message severity="error" size="small" variant="simple">
+                            @if (authRegForm.get('email')?.hasError('required')) {
+                            Email is required.
+                            } @else if (authRegForm.get('email')?.hasError('email')) {
+                            Enter a valid email address.
+                            }
+                        </p-message>
+                        }
+                    </div>
+                </div>
+
+                <div class="row-section">
+                    <div class="form-field">
+                        <p-inputgroup>
+                            <p-inputgroup-addon>
+                                <i class="pi pi-hashtag"></i>
+                            </p-inputgroup-addon>
+                            <p-iftalabel variant="on">
+                                <input pInputText id="contact" formControlName="contact" inputmode="numeric" />
+                                <label for="contact">Contact</label>
+                            </p-iftalabel>
+                        </p-inputgroup>
+
+                        <div class="form-field-message">
+                            @if (authRegForm.get('contact')?.invalid && authRegForm.get('contact')?.touched) {
+                            <p-message severity="error" size="small" variant="simple">
+                                @if (authRegForm.get('contact')?.hasError('required')) {
+                                Contact is required.
+                                } @else if (authRegForm.get('contact')?.hasError('pattern')) {
+                                Digits only.
+                                }
+                            </p-message>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <p-inputgroup>
+                            <p-inputgroup-addon>
+                                <i class="pi pi-users"></i>
+                            </p-inputgroup-addon>
+                            <p-iftalabel variant="on">
+                                <p-select inputId="role" formControlName="role" [options]="roles" optionLabel="label"
+                                    [filter]="true" optionValue="value" appendTo="body" [fluid]="true" />
+                                <label for="role">Role</label>
+                            </p-iftalabel>
+                        </p-inputgroup>
+
+                        <div class="form-field-message">
+                            @if (authRegForm.get('role')?.invalid && authRegForm.get('role')?.touched) {
+                            <p-message severity="error" size="small" variant="simple">
+                                @if (authRegForm.get('role')?.hasError('required')) {
+                                Role is required.
+                                } @else if (authRegForm.get('role')?.hasError('pattern')) {
+                                Digits only.
+                                }
+                            </p-message>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row-section">
+                    <div class="form-field">
+                        <p-inputgroup>
+                            <p-inputgroup-addon>
+                                <i class="pi pi-lock"></i>
+                            </p-inputgroup-addon>
+                            <p-iftalabel variant="on">
+                                <p-password id="password" inputId="password" formControlName="password"
+                                    [feedback]="true" [toggleMask]="true" [fluid]="true" [mediumRegex]="medium_regex"
+                                    [strongRegex]="strong_regex" promptLabel="Enter a password" weakLabel="Weak"
+                                    mediumLabel="Medium" strongLabel="Strong" />
+                                <label for="password">Password</label>
+                            </p-iftalabel>
+                        </p-inputgroup>
+
+
+                        <div class="form-field-message">
+                            @if (authRegForm.get('password')?.invalid && authRegForm.get('password')?.touched) {
+                            <p-message severity="error" size="small" variant="simple">
+                                @if (authRegForm.get('password')?.hasError('required')) {
+                                Password is required.
+                                } @else if (authRegForm.get('password')?.hasError('minlength')) {
+                                At least 8 characters.
+                                } @else if (authRegForm.get('password')?.hasError('passwordStrength')) {
+                                Password is too weak. Mix at least two of: upper case, lower case, numbers.
+                                }
+                            </p-message>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <p-iftalabel variant="on">
+                            <input pInputText id="confirm_password" formControlName="confirm_password" type="password"
+                                autocomplete="new-password" fluid />
+                            <label for="confirm_password">Confirm Password</label>
+                        </p-iftalabel>
+                        <div class="form-field-message">
+                            @if (authRegForm.get('confirm_password')?.invalid &&
+                            authRegForm.get('confirm_password')?.touched) {
+                            <p-message severity="error" size="small" variant="simple">
+                                @if (authRegForm.get('confirm_password')?.hasError('required')) {
+                                Confirm your password.
+                                } @else if (authRegForm.get('confirm_password')?.hasError('mismatch')) {
+                                Passwords do not match.
+                                }
+                            </p-message>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="registration-actions">
+                <p-button type="submit" label="Register" size="large" fluid />
+                <span>Already have an account? <a (click)="routeToLogin()">Click here</a></span>
+            </div>
+        </form>
+        }@else {
+        <div class="loading-overlay">
+            <p-progress-spinner ariaLabel="loading" strokeWidth="8" fill="transparent" animationDuration=".5s"
+                [style]="{ width: '50px', height: '50px' }" />
+        </div>
+        }
+
+    </div>
+</div>
