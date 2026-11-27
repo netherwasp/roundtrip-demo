@@ -1,1 +1,140 @@
-<p>dashboard works!</p>
+<div class="dashboard-wrapper">
+    <div class="sidebar" [class.is-open]="sidebar_visible()">
+        <div class="sidebar-content">
+            <div class="sidebar-header">
+                <span class="sidebar-title">Menu</span>
+                @if (sidebar_visible()) {
+                <p-button icon="pi pi-times" [style]="{ width: '32px', height: '32px' }"
+                    (onClick)="sidebar_visible.set(false)" />
+                }
+            </div>
+            <p-panelmenu [model]="sidebar_menu" />
+            <div class="sidebar-spacer"></div>
+            <p-divider />
+            <div class="sidebar-footer">
+                <div class="profile">
+                    <div class="profile-avatar">
+                        {{ user_session.user()?.name?.[0] ?? '-' }}
+                    </div>
+                    <div class="profile-info">
+                        <span class="profile-name">{{ user_session.user()?.name ?? '-' }}</span>
+                        <p-divider fluid />
+                        <span class="profile-email">{{ user_session.user()?.email ?? '-' }}</span>
+                        <span class="profile-level">
+                            {{ (user_session.user()?.role ?? '-') | uppercase }}
+                            • {{ user_session.user()?.contact_number ?? '-' }}
+                        </span>
+                    </div>
+                </div>
+
+                <p-button label="Logout" icon="pi pi-sign-out" [text]="true" styleClass="logout-btn" [outlined]="true"
+                    (onClick)="logout()" fluid />
+            </div>
+        </div>
+    </div>
+
+    <p-toast position="top-right" />
+
+    <div class="main">
+        <div class="main-header">
+            @if (!sidebar_visible()) {
+            <p-button icon="pi pi-bars" [style]="{ width: '32px', height: '32px' }"
+                (onClick)="sidebar_visible.set(true)" />
+            }
+            <div>
+                <h2 class="title-light">{{ title() }}</h2>
+            </div>
+        </div>
+
+        <div class="main-body">
+            <div class="dashboard">
+                <section class="stats">
+                    @for (s of stats; track s.label) {
+                    <p-card>
+                        <div class="stat">
+                            <div class="stat-head">
+                                <span class="muted">{{ s.label }}</span>
+                                <i [class]="s.icon"></i>
+                            </div>
+                            <span class="value">{{ s.value }}</span>
+                            <span class="muted">{{ s.note }}</span>
+                        </div>
+                    </p-card>
+                    }
+                </section>
+
+                <section>
+                    <p-card header="Fuel Consumption">
+                        <div class="chart-wrap">
+                            <p-chart type="line" [data]="fuelChartData" [options]="lineOptions" />
+                        </div>
+                    </p-card>
+                </section>
+
+                <section class="grid grid-3">
+                    <p-card header="Vehicle Status">
+                        <div class="chart-wrap">
+                            <p-chart type="doughnut" [data]="statusChartData" [options]="doughnutOptions" />
+                        </div>
+                    </p-card>
+
+                    <p-card header="Maintenance Progress">
+                        <div class="maint-list">
+                            @for (m of maintenance; track m.vehicle) {
+                            <div class="maint-item">
+                                <div class="maint-head">
+                                    <span>{{ m.vehicle }} • {{ m.task }}</span>
+                                    <span class="muted">{{ m.progress }}%</span>
+                                </div>
+                                <p-progressbar [value]="m.progress" [showValue]="false" [style]="{ height: '8px' }" />
+                            </div>
+                            }
+                        </div>
+                    </p-card>
+
+                    <p-card header="Recent Activity">
+                        <p-timeline [value]="activity">
+                            <ng-template #content let-a>
+                                <div class="activity-item">
+                                    <strong>{{ a.title }}</strong>
+                                    <span class="muted">{{ a.detail }}</span>
+                                    <span class="muted">{{ a.time }}</span>
+                                </div>
+                            </ng-template>
+                        </p-timeline>
+                    </p-card>
+                </section>
+
+                <section>
+                    <p-card header="Vehicles">
+                        <div class="table-wrap">
+                            <p-table [value]="vehicles" [tableStyle]="{ 'min-width': '40rem' }">
+                                <ng-template #header>
+                                    <tr>
+                                        <th>Plate</th>
+                                        <th>Driver</th>
+                                        <th>Status</th>
+                                        <th>Location</th>
+                                        <th style="width: 160px">Fuel</th>
+                                    </tr>
+                                </ng-template>
+                                <ng-template #body let-v>
+                                    <tr>
+                                        <td>{{ v.plate }}</td>
+                                        <td>{{ v.driver }}</td>
+                                        <td><p-tag [value]="v.status" [severity]="severity(v.status)" /></td>
+                                        <td>{{ v.location }}</td>
+                                        <td>
+                                            <p-progressbar [value]="v.fuel" [showValue]="false"
+                                                [style]="{ height: '6px' }" />
+                                        </td>
+                                    </tr>
+                                </ng-template>
+                            </p-table>
+                        </div>
+                    </p-card>
+                </section>
+            </div>
+        </div>
+    </div>
+</div>
