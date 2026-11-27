@@ -1,1 +1,75 @@
-<p>login works!</p>
+<div class="login-wrapper">
+    <div class="login-panel">
+        <p-toast position="top-right" />
+        <div class="header">
+            <div>
+                <h2 class="title-light">Admin Login</h2>
+            </div>
+        </div>
+        @if(!is_loading()){
+        <form class="login" [formGroup]="authLoginForm" (ngSubmit)="onFormSubmit()" novalidate>
+            <div class="login-form-fields">
+                <div class="form-field">
+                    <p-inputgroup>
+                        <p-inputgroup-addon>
+                            <i class="pi pi-user"></i>
+                        </p-inputgroup-addon>
+                        <p-iftalabel>
+                            <input pInputText id="email" formControlName="email"
+                                [invalid]="invalid_credentials() || (authLoginForm.controls.email.invalid && authLoginForm.controls.email.touched)" />
+                            <label for="email">Email</label>
+                        </p-iftalabel>
+                    </p-inputgroup>
+                    <div class="form-field-message">
+                        @if (invalid_credentials()) {
+                        <p-message severity="error" size="small" variant="simple">
+                            Invalid email.
+                        </p-message>
+                        } @else if (authLoginForm.controls.password.invalid && authLoginForm.controls.password.touched)
+                        {
+                        <p-message severity="error" size="small" variant="simple">
+                            Email is required.
+                        </p-message>
+                        }
+                    </div>
+                </div>
+                <div class="form-field">
+                    <p-inputgroup>
+                        <p-inputgroup-addon>
+                            <i class="pi pi-lock"></i>
+                        </p-inputgroup-addon>
+                        <p-iftalabel variant="on">
+                            <p-password id="password" formControlName="password" type="password" [toggleMask]="true" [feedback]="false"
+                                [invalid]="invalid_credentials() || (authLoginForm.controls.password.invalid && authLoginForm.controls.password.touched)" />
+                            <label for="password">Password</label>
+                        </p-iftalabel>
+                    </p-inputgroup>
+                    <div class="form-field-message">
+                        @if (invalid_credentials()) {
+                        <p-message severity="error" size="small" variant="simple">
+                            Invalid password.
+                        </p-message>
+                        } @else if (authLoginForm.controls.password.invalid && authLoginForm.controls.password.touched)
+                        {
+                        <p-message severity="error" size="small" variant="simple">
+                            Password is required.
+                        </p-message>
+                        }
+                    </div>
+                </div>
+            </div>
+
+
+            <div class="login-form-actions">
+                <p-button type="submit" label="Login" size="large" class="login-button" />
+                <span>Register now? <a (click)="routeToRegister()">Click here</a></span>
+            </div>
+        </form>
+        }@else {
+        <div class="loading-overlay">
+            <p-progress-spinner ariaLabel="loading" strokeWidth="8" fill="transparent" animationDuration=".5s"
+                [style]="{ width: '50px', height: '50px' }" />
+        </div>
+        }
+    </div>
+</div>
