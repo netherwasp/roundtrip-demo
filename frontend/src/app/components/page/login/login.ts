@@ -16,6 +16,7 @@ import { timer } from 'rxjs';
 import { AuthMsgType, WS_URLS } from '../../../interfaces/ws-message-types';
 import { routerReplaceUrl, toToast } from '../../../utils/dry_funct';
 import { WebsocketService } from '../../../services/websocket-service';
+import { UserSession } from '../../../services/user-session';
 
 @Component({
   selector: 'app-login',
@@ -40,7 +41,7 @@ export class Login {
   private messageService = inject(MessageService);
   private router = inject(Router);
   private ws = inject(WebsocketService);
-  private m_ki = signal<string>('');
+  private session = inject(UserSession);
   private destroyRef = inject(DestroyRef);
 
   is_submitting = signal<boolean>(false);
@@ -65,8 +66,11 @@ export class Login {
         case 'user_profile':
           // console.log(`got ${data.type} reply:`, JSON.stringify(data.payload));
           // add user session here to inject
+          console.log(`event: ${data.type}`);
+          this.session.user.set(data.payload);
           break;
         case 'user_login':
+          console.log(`event: ${data.type}`);
           timer(1000).subscribe(() => {
             this.is_loading.set(false);
             routerReplaceUrl(this.router, '/dashboard', {
@@ -76,16 +80,22 @@ export class Login {
           });
           break;
         case 'invalid_credentials':
+          console.log(`event: ${data.type}`);
           this.is_loading.set(false);
           break;
         case 'event_message':
           // // console.log('got event_message reply:', data.message);
+          console.log(`event: ${data.type}`);
           this.messageService.add(toToast(data.message));
           break;
         default:
         // console.log('got default reply:', data);
       }
     });
+  }
+
+  ngOnDestroy(): void {
+    this.ws.disconnect();
   }
 
   onFormSubmit(): void {

@@ -76,7 +76,6 @@
         .login {
             display: flex;
             flex: 1;
-            min-height: 0;
             flex-direction: column;
             gap: 12px;
             padding: 12px;
@@ -186,13 +185,6 @@
                 }
             }
 
-        }
-    }
-
-    @media (max-height: 640px) and (orientation: landscape) {
-        .login-panel {
-            max-height: none;
-            height: auto;
         }
     }
 }
