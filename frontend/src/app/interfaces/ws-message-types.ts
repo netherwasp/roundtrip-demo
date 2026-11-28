@@ -1,9 +1,7 @@
 // WEBSOCKET CHANNELS  ==============================================================
 export const WS_URLS = {
-  // registration: 'ws://127.0.0.1:46875/v1/registration',
-  // dashboard: 'ws://127.0.0.1:46875/v1/dashboard',
-  dashboard: 'ws://47.80.91.176:46875/v1/dashboard',
-  auth: 'ws://47.80.91.176:46875/v1/auth',
+  dashboard: 'ws://127.0.0.1:46875/v1/dashboard',
+  auth: 'ws://127.0.0.1:46875/v1/auth',
 } as const;
 
 export type Feed = keyof typeof WS_URLS;
@@ -11,6 +9,12 @@ export type Feed = keyof typeof WS_URLS;
 export type WsUrl = (typeof WS_URLS)[Feed];
 
 // ==================================================================================
+export interface UserDetails {
+  email: string;
+  full_name: string;
+  contact: string;
+  role: string;
+}
 
 // WEBSOCKET MESSAGE TYPE ===========================================================
 // Login and Registration Page
@@ -53,7 +57,7 @@ export interface UserRegister {
 
 export interface UserProfile {
   type: 'user_profile';
-  payload: any;
+  payload: UserDetails;
 }
 export interface InvalidCredentials {
   type: 'invalid_credentials';
