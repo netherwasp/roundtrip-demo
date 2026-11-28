@@ -14,15 +14,15 @@
             <div class="sidebar-footer">
                 <div class="profile">
                     <div class="profile-avatar">
-                        {{ user_session.user()?.name?.[0] ?? '-' }}
+                        {{ session.user()?.full_name?.[0] ?? '-' }}
                     </div>
                     <div class="profile-info">
-                        <span class="profile-name">{{ user_session.user()?.name ?? '-' }}</span>
+                        <span class="profile-name">{{ session.user()?.full_name ?? '-' }}</span>
                         <p-divider fluid />
-                        <span class="profile-email">{{ user_session.user()?.email ?? '-' }}</span>
+                        <span class="profile-email">{{ session.user()?.email ?? '-' }}</span>
                         <span class="profile-level">
-                            {{ (user_session.user()?.role ?? '-') | uppercase }}
-                            • {{ user_session.user()?.contact_number ?? '-' }}
+                            {{ (session.user()?.role ?? '-') | uppercase }}
+                            • {{ session.user()?.contact ?? '-' }}
                         </span>
                     </div>
                 </div>

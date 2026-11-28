@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, DestroyRef, inject, model, OnDestroy, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { MenuItem, MessageService } from '@openng/optimus-ui/api';
@@ -11,7 +11,7 @@ import { TableModule } from '@openng/optimus-ui/table';
 import { TagModule } from '@openng/optimus-ui/tag';
 import { ToastModule } from '@openng/optimus-ui/toast';
 import { UpperCasePipe } from '@angular/common';
-import { DashboardMsgType, WS_URLS } from '../../../interfaces/ws-message-types';
+import { AuthTokens, DashboardMsgType, WS_URLS } from '../../../interfaces/ws-message-types';
 import { UserSession } from '../../../services/user-session';
 import { WebsocketService } from '../../../services/websocket-service';
 import { routerReplaceUrl } from '../../../utils/dry_funct';
@@ -41,7 +41,8 @@ export class Dashboard implements OnInit, OnDestroy {
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
   private ws = inject(WebsocketService);
-  user_session = inject(UserSession);
+  session = inject(UserSession);
+  state = model<AuthTokens | undefined>();
 
   title = signal<string>('Gcash FMS Tracker Dashboard');
   sidebar_visible = signal<boolean>(false);
