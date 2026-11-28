@@ -94,12 +94,14 @@ export class Registration implements OnInit {
             //   this.m_ki.set(toKeyString(data.payload));
             break;
           case 'user_register':
+            console.log(`event: ${data.type}`);
             this.is_loading.set(true);
             timer(1000)
               .pipe(takeUntilDestroyed(this.destroyRef))
               .subscribe(() => this.routeToLogin());
             break;
           case 'invalid_credentials':
+            console.log(`event: ${data.type}`);
             this.is_loading.set(false);
             this.email_taken.set(true);
             this.authRegForm.controls.password.reset();
@@ -107,6 +109,7 @@ export class Registration implements OnInit {
             break;
           case 'event_message':
             // console.log('got event_message reply:', data.message);
+            console.log(`event: ${data.type}`);
             this.messageService.add(toToast(data.message));
             break;
           // TODO: handle the server's reply (success -> navigate to /login,
@@ -121,6 +124,10 @@ export class Registration implements OnInit {
     this.authRegForm.controls.email.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.email_taken.set(false));
+  }
+
+  ngOnDestroy(): void {
+    this.ws.disconnect();
   }
 
   onFormSubmit(): void {
