@@ -1,0 +1,12 @@
+-name webserver@127.0.0.1
+-setcookie mb
+-kernel inet_dist_listen_min 43222
+-kernel inet_dist_listen_max 43222
+-kernel inet_dist_use_interface {127,0,0,1}
+
+## Heartbeat management; auto-restarts VM if it dies
+## -heart
+
++K true               ## Enable kernel poll
++A 64                 ## Async threads
+-env ERL_MAX_PORTS 4096
