@@ -10,24 +10,46 @@ export class WebsocketService {
   private client?: WebSocketClient;
   private url?: string;
   private messages$ = new Subject<unknown>();
+  private retries = 0;
 
   open<T>(url: string): Observable<T> {
+    this.closeCurrent();
+    this.url = url;
     const client = new WebSocketClient(
       url,
-      (msg: unknown) => this.zone.run(() => this.messages$.next(msg)),
-      () => this.reconnect_inactivity(url),
+      (msg: unknown) => {
+        this.retries = 0; // any message means the connection works
+        this.zone.run(() => this.messages$.next(msg));
+      },
+      () => {
+        if (this.client !== client) return; // deliberate close, don't reconnect
+        this.client = undefined;
+        queueMicrotask(() => client.free());
+        if (this.url === url && !this.client) this.open(url);
+      },
     );
     this.client = client;
-    this.url = url;
     return this.messages$.asObservable() as Observable<T>;
   }
 
   disconnect(): void {
-    const old = this.client;
-    old?.disconnect().finally(() => old?.free());
-    this.client = undefined;
-    this.messages$.complete();
+    this.url = undefined; // cancels any pending reconnect
+    this.closeCurrent();
   }
+
+  private closeCurrent(): void {
+    const old = this.client;
+    this.client = undefined; // cleared first so the on_close guard skips it
+    old?.disconnect().finally(() => old.free());
+  }
+
+  // private scheduleReconnect(url: string): void {
+  //   if (this.retries >= 5) return;
+  //   const delay = Math.min(1000 * 2 ** this.retries++, 30000);
+  //   setTimeout(() => {
+  //     if (this.url === url && !this.client) this.open(url);
+  //   }, delay);
+  // }
 
   send(payload: string): void {
     this.client?.send(payload);
@@ -35,11 +57,5 @@ export class WebsocketService {
 
   protected_send(payload: string): void {
     this.client?.protected_send(payload);
-  }
-
-  private reconnect_inactivity(url: string): void {
-    this.disconnect();
-    this.messages$ = new Subject<unknown>();
-    this.open(url);
   }
 }
